@@ -35,6 +35,11 @@ if (loader) {
 const menuToggle = document.querySelector(".nav-toggle");
 const siteNav = document.querySelector("#site-nav");
 if (menuToggle && siteNav) {
+    const closeMenu = () => {
+        menuToggle.setAttribute("aria-expanded", "false");
+        siteNav.classList.remove("is-open");
+    };
+
     menuToggle.addEventListener("click", () => {
         const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
         menuToggle.setAttribute("aria-expanded", String(!isOpen));
@@ -43,10 +48,18 @@ if (menuToggle && siteNav) {
 
     siteNav.addEventListener("click", (event) => {
         if (event.target instanceof HTMLAnchorElement) {
-            menuToggle.setAttribute("aria-expanded", "false");
-            siteNav.classList.remove("is-open");
+            closeMenu();
         }
     });
+
+    window.addEventListener("scroll", () => {
+        if (!siteNav.classList.contains("is-open")) return;
+        const focusInMenu = siteNav.contains(document.activeElement);
+        closeMenu();
+        if (focusInMenu && menuToggle.getClientRects().length) {
+            menuToggle.focus({ preventScroll: true });
+        }
+    }, { passive: true });
 }
 
 const backToTop = document.createElement("button");
@@ -88,7 +101,10 @@ backToTop.addEventListener("click", () => {
     }
     if (backToTop.classList.contains("is-popping")) return;
     backToTop.classList.add("is-popping");
-    window.setTimeout(() => window.scrollTo({ top: 0 }), 420);
+    window.setTimeout(() => {
+        backToTop.classList.remove("is-popping");
+        window.scrollTo({ top: 0 });
+    }, 420);
 });
 document.body.append(backToTop);
 
